@@ -357,6 +357,7 @@ class Wilson
 	#fullscreenExitFullscreenButton: HTMLElement | null = null;
 	#fullscreenEnterFullscreenButtonIconPath?: string;
 	#fullscreenExitFullscreenButtonIconPath?: string;
+	#oldHtmlCssText: string = "";
 
 
 
@@ -2970,9 +2971,12 @@ class Wilson
 
 		this.#syncFullscreenHiddenElements();
 
+		
 
+		this.#oldHtmlCssText = document.documentElement.style.cssText;
 
 		document.documentElement.style.userSelect = "none";
+		document.documentElement.style.overflow = "hidden";
 
 		document.addEventListener("gesturestart", this.#preventGestures);
 		document.addEventListener("gesturechange", this.#preventGestures);
@@ -3524,7 +3528,7 @@ class Wilson
 
 
 
-		document.documentElement.style.userSelect = "auto";
+		document.documentElement.style.cssText = this.#oldHtmlCssText;
 
 		document.removeEventListener("gesturestart", this.#preventGestures);
 		document.removeEventListener("gesturechange", this.#preventGestures);
