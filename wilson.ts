@@ -344,7 +344,7 @@ class Wilson
 	onSwitchFullscreen: (isFullscreen: boolean) => void;
 	#fullscreenOldScroll: number = 0;
 	#fullscreenOldHtmlBackground?: string;
-	static #htmlBackgroundOwner: Wilson | null = null;
+	static #htmlOldStyleOwner: Wilson | null = null;
 	static #isIos: boolean = CSS.supports("-webkit-touch-callout", "none");
 	#fullscreenCanvasRect: DOMRect = new DOMRect();
 	#fullscreenInitialWindowInnerWidth: number = window.innerWidth;
@@ -2949,10 +2949,10 @@ class Wilson
 
 		// Applets can put a second instance into fullscreen from the first one's onSwitch,
 		// and that one would otherwise save the black background as the page's own.
-		if (!Wilson.#htmlBackgroundOwner)
+		if (!Wilson.#htmlOldStyleOwner)
 		{
-			Wilson.#htmlBackgroundOwner = this;
-			this.#fullscreenOldHtmlBackground = document.documentElement.style.background;
+			Wilson.#htmlOldStyleOwner = this;
+			this.#oldHtmlCssText = document.documentElement.style.cssText;
 		}
 
 		
@@ -2973,11 +2973,6 @@ class Wilson
 
 		
 
-		this.#oldHtmlCssText = document.documentElement.style.cssText;
-
-		document.documentElement.style.userSelect = "none";
-		document.documentElement.style.overflow = "hidden";
-
 		document.addEventListener("gesturestart", this.#preventGestures);
 		document.addEventListener("gesturechange", this.#preventGestures);
 		document.addEventListener("gestureend", this.#preventGestures);
@@ -2987,9 +2982,11 @@ class Wilson
 			this.#metaThemeColorElement.setAttribute("content", "#000000");
 		}
 
-		if (Wilson.#htmlBackgroundOwner === this)
+		if (Wilson.#htmlOldStyleOwner === this)
 		{
 			document.documentElement.style.background = "rgb(0, 0, 0)";
+			document.documentElement.style.userSelect = "none";
+			document.documentElement.style.overflow = "hidden";
 		}
 
 
@@ -3503,19 +3500,11 @@ class Wilson
 			}
 		}
 
-		if (Wilson.#htmlBackgroundOwner === this)
+		if (Wilson.#htmlOldStyleOwner === this)
 		{
-			Wilson.#htmlBackgroundOwner = null;
+			Wilson.#htmlOldStyleOwner = null;
 
-			if (this.#fullscreenOldHtmlBackground)
-			{
-				document.documentElement.style.background = this.#fullscreenOldHtmlBackground;
-			}
-
-			else
-			{
-				document.documentElement.style.background = "";
-			}
+			document.documentElement.style.cssText = this.#oldHtmlCssText;
 		}
 
 		this.#fullscreenContainerLocation.appendChild(this.#fullscreenContainer);
@@ -3527,8 +3516,6 @@ class Wilson
 		this.#syncFullscreenHiddenElements();
 
 
-
-		document.documentElement.style.cssText = this.#oldHtmlCssText;
 
 		document.removeEventListener("gesturestart", this.#preventGestures);
 		document.removeEventListener("gesturechange", this.#preventGestures);
