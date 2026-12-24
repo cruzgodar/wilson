@@ -1103,7 +1103,20 @@ class Wilson
 		if (!this.#currentlyFullscreen)
 		{
 			const computedStyle = getComputedStyle(this.canvas);
-			this.#canvasAspectRatio = parseFloat(computedStyle.width) / parseFloat(computedStyle.height);
+			const newAspectRatio = parseFloat(computedStyle.width) / parseFloat(computedStyle.height);
+			
+			if (!newAspectRatio || newAspectRatio <= 0 || newAspectRatio === Infinity)
+			{
+				if (this.verbose)
+				{
+					console.warn("[Wilson] Could not get canvas aspect ratio to resize properly. Check that the canvas has a nonzero width and height and is displayed on the page.");
+				}
+			}
+
+			else
+			{
+				this.#canvasAspectRatio = newAspectRatio;
+			}
 		}
 
 		if (this.#resizeCanvas(dimensions))

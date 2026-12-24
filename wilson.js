@@ -668,7 +668,15 @@ class Wilson {
     resizeCanvas(dimensions) {
         if (!__classPrivateFieldGet(this, _Wilson_currentlyFullscreen, "f")) {
             const computedStyle = getComputedStyle(this.canvas);
-            __classPrivateFieldSet(this, _Wilson_canvasAspectRatio, parseFloat(computedStyle.width) / parseFloat(computedStyle.height), "f");
+            const newAspectRatio = parseFloat(computedStyle.width) / parseFloat(computedStyle.height);
+            if (!newAspectRatio || newAspectRatio <= 0 || newAspectRatio === Infinity) {
+                if (this.verbose) {
+                    console.warn("[Wilson] Could not get canvas aspect ratio to resize properly. Check that the canvas has a nonzero width and height and is displayed on the page.");
+                }
+            }
+            else {
+                __classPrivateFieldSet(this, _Wilson_canvasAspectRatio, newAspectRatio, "f");
+            }
         }
         if (__classPrivateFieldGet(this, _Wilson_instances, "m", _Wilson_resizeCanvas).call(this, dimensions)) {
             __classPrivateFieldGet(this, _Wilson_onResizeCanvasCallback, "f").call(this);
